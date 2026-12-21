@@ -512,9 +512,13 @@ impl App {
 
         let stash_result = (|| -> Result<()> {
             let mut repo = git2::Repository::open(&self.repo_internal_path)?;
-            let sig = repo.signature()?;
-            let msg = stash_msg.as_deref().unwrap_or("nog auto-stash");
-            repo.stash_save(&sig, msg, None)?;
+            // Only stash when there is tracked work to preserve; on a clean tree
+            // `git stash` errors "No local changes to save", so skip it and
+            // check out directly.
+            stash::stash_tracked_changes(
+                &mut repo,
+                stash_msg.as_deref().unwrap_or("nog auto-stash"),
+            )?;
             Ok(())
         })();
 
