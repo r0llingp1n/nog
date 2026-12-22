@@ -5,6 +5,7 @@ use git2::build::CheckoutBuilder;
 use git2::{Oid, Repository, ResetType};
 
 use super::fetch;
+use super::stash;
 use super::status;
 
 /// How a sync should reconcile the local branch with its upstream.
@@ -113,13 +114,7 @@ pub fn sync(repo_path: &Path, mode: PullMode) -> Result<SyncOutcome> {
     })?;
 
     // 1. Stash local tracked changes so the sync runs on a clean tree.
-    let stashed = if status::has_tracked_changes(&repo)? {
-        let sig = repo.signature()?;
-        repo.stash_save(&sig, "nog: sync", None)?;
-        true
-    } else {
-        false
-    };
+    let stashed = stash::stash_tracked_changes(&mut repo, "nog: sync")?;
 
     // 2. Fetch + reconcile. On any error after stashing, best-effort restore
     // the stash so a failed sync never strands the user's work.
