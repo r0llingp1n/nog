@@ -4,8 +4,8 @@
 
 # Variables
 BIN              := nog
-PREFIX           ?= $(HOME)
-BINDIR           ?= $(PREFIX)/bin
+CARGO_HOME       ?= $(HOME)/.cargo
+BINDIR           ?= $(CARGO_HOME)/bin
 CARGO_TARGET_DIR ?= target
 RELEASE_BIN      := $(CARGO_TARGET_DIR)/release/$(BIN)
 DEBUG_BIN        := $(CARGO_TARGET_DIR)/debug/$(BIN)
@@ -78,5 +78,5 @@ help: ## Show this help message
 	@printf "  \033[36m%-20s\033[0m %s\n" "release" "$(RELEASE_BIN)"
 	@printf "  \033[36m%-20s\033[0m %s\n" "installed" "$(BINDIR)/$(BIN)"
 	@echo
-	@echo "Override the install location with PREFIX or BINDIR:"
+	@echo "Override the install location with CARGO_HOME or BINDIR:"
 	@echo "  make install BINDIR=/usr/local/bin"

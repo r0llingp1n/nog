@@ -80,7 +80,7 @@ pub struct App {
     repo_internal_path: PathBuf,
     pub branch_name: String,
     pub show_remotes: bool,
-    /// When true, show only commits reachable from HEAD.
+    /// When true, show only the current branch's main line (first-parent history).
     pub branch_filter: bool,
     /// When true, show worktree checkouts in the commit DAG.
     pub show_worktrees: bool,
@@ -269,11 +269,18 @@ impl App {
                     self.graph_state.selected = self.commits.len() - 1;
                 }
             }
-            KeyCode::Char('d') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::Char('f') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.graph_state.selected =
                     (self.graph_state.selected + 20).min(self.commits.len().saturating_sub(1));
             }
-            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::PageDown => {
+                self.graph_state.selected =
+                    (self.graph_state.selected + 20).min(self.commits.len().saturating_sub(1));
+            }
+            KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.graph_state.selected = self.graph_state.selected.saturating_sub(20);
+            }
+            KeyCode::PageUp => {
                 self.graph_state.selected = self.graph_state.selected.saturating_sub(20);
             }
             KeyCode::Char(' ') => {
@@ -283,14 +290,14 @@ impl App {
             KeyCode::Char('r') => {
                 self.show_remotes = !self.show_remotes;
             }
-            KeyCode::Char('B') => {
+            KeyCode::Char('b') => {
                 self.branch_filter = !self.branch_filter;
                 self.refresh();
             }
             KeyCode::Char('w') => {
                 self.show_worktrees = !self.show_worktrees;
             }
-            KeyCode::Char('b') => {
+            KeyCode::Char('B') => {
                 self.open_branch_picker();
             }
             KeyCode::Char('/') => {
@@ -342,10 +349,16 @@ impl App {
             KeyCode::Char('k') | KeyCode::Up => {
                 self.detail_state.scroll = self.detail_state.scroll.saturating_sub(1);
             }
-            KeyCode::Char('d') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::Char('f') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.detail_state.scroll = self.detail_state.scroll.saturating_add(20);
             }
-            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::PageDown => {
+                self.detail_state.scroll = self.detail_state.scroll.saturating_add(20);
+            }
+            KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.detail_state.scroll = self.detail_state.scroll.saturating_sub(20);
+            }
+            KeyCode::PageUp => {
                 self.detail_state.scroll = self.detail_state.scroll.saturating_sub(20);
             }
             KeyCode::Char('g') | KeyCode::Home => {
@@ -913,10 +926,16 @@ impl App {
             KeyCode::Char('k') | KeyCode::Up => {
                 self.commit_diff_scroll = self.commit_diff_scroll.saturating_sub(1);
             }
-            KeyCode::Char('d') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::Char('f') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.commit_diff_scroll = self.commit_diff_scroll.saturating_add(20);
             }
-            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::PageDown => {
+                self.commit_diff_scroll = self.commit_diff_scroll.saturating_add(20);
+            }
+            KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.commit_diff_scroll = self.commit_diff_scroll.saturating_sub(20);
+            }
+            KeyCode::PageUp => {
                 self.commit_diff_scroll = self.commit_diff_scroll.saturating_sub(20);
             }
             KeyCode::Char('g') | KeyCode::Home => {
@@ -1202,10 +1221,16 @@ impl App {
             KeyCode::Char('k') | KeyCode::Up => {
                 self.stash_diff_scroll = self.stash_diff_scroll.saturating_sub(1);
             }
-            KeyCode::Char('d') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::Char('f') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.stash_diff_scroll = self.stash_diff_scroll.saturating_add(20);
             }
-            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::PageDown => {
+                self.stash_diff_scroll = self.stash_diff_scroll.saturating_add(20);
+            }
+            KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.stash_diff_scroll = self.stash_diff_scroll.saturating_sub(20);
+            }
+            KeyCode::PageUp => {
                 self.stash_diff_scroll = self.stash_diff_scroll.saturating_sub(20);
             }
             KeyCode::Char('g') | KeyCode::Home => {
@@ -1394,10 +1419,16 @@ impl App {
             KeyCode::Char('k') | KeyCode::Up => {
                 self.conflict_scroll = self.conflict_scroll.saturating_sub(1);
             }
-            KeyCode::Char('d') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::Char('f') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                 self.conflict_scroll = self.conflict_scroll.saturating_add(20);
             }
-            KeyCode::Char('u') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+            KeyCode::PageDown => {
+                self.conflict_scroll = self.conflict_scroll.saturating_add(20);
+            }
+            KeyCode::Char('b') if key.modifiers.contains(KeyModifiers::CONTROL) => {
+                self.conflict_scroll = self.conflict_scroll.saturating_sub(20);
+            }
+            KeyCode::PageUp => {
                 self.conflict_scroll = self.conflict_scroll.saturating_sub(20);
             }
             KeyCode::Char('g') | KeyCode::Home => self.conflict_scroll = 0,
@@ -1494,7 +1525,7 @@ impl App {
     fn reload(&mut self) -> Result<()> {
         let repo = git2::Repository::open(&self.repo_internal_path)?;
         let scope = if self.branch_filter {
-            WalkScope::HeadOnly
+            WalkScope::HeadFirstParent
         } else {
             WalkScope::AllBranches
         };
