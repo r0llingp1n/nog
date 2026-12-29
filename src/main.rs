@@ -19,13 +19,19 @@ use ratatui::prelude::*;
 
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().collect();
+    if args.iter().any(|a| a == "--help" || a == "-h") {
+        print_help();
+        return Ok(());
+    }
     if args.iter().any(|a| a == "--version" || a == "-V") {
         println!("nog {}", env!("CARGO_PKG_VERSION"));
         return Ok(());
     }
 
-    let repo_path = match args.get(1) {
-        Some(arg) => PathBuf::from(arg),
+    // First non-flag argument is the repo path; skip flag-like args so a stray
+    // option (e.g. -V after a path) can't be misread as a path.
+    let repo_path = match args.iter().skip(1).find(|a| !a.starts_with('-')) {
+        Some(arg) => PathBuf::from(arg.as_str()),
         None => std::env::current_dir()
             .context("could not determine the current directory; pass a repo path explicitly")?,
     };
@@ -52,6 +58,41 @@ fn main() -> Result<()> {
     terminal.show_cursor()?;
 
     result
+}
+
+fn print_help() {
+    println!(
+        "Usage: nog [REPO]\n\
+         \n\
+         A terminal-based Git client.\n\
+         \n\
+         Options:\n\
+         \n\
+         -h, --help       Show this help message and exit\n\
+         -V, --version    Show version information and exit\n\
+         \n\
+         Positional arguments:\n\
+         \n\
+         REPO             Path to the git repository\n\
+                          (defaults to the current directory)\n\
+         \n\
+         Key bindings (graph view):\n\
+         \n\
+         j/k, \u{2191}/\u{2193}     Navigate commits\n\
+         Space            Toggle quick view (commit detail + diff)\n\
+         / ?              Search forward / backward\n\
+         n / N            Next / previous match\n\
+         c                Commit (stage, message, commit)\n\
+         s                Stash view\n\
+         p / P            Pull fast-forward / merge\n\
+         f / F            Fetch with prune / fetch\n\
+         b / B            Toggle branch filter / branch picker\n\
+         w / r            Toggle worktrees / remote tips\n\
+         g / G            Jump to first / last commit\n\
+         Ctrl+f / PgDn    Page down\n\
+         Ctrl+b / PgUp    Page up\n\
+         q / Esc          Quit\n"
+    );
 }
 
 fn setup_watcher(repo_path: &Path, tx: mpsc::Sender<()>) -> Option<notify::RecommendedWatcher> {
