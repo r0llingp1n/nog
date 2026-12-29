@@ -42,7 +42,7 @@ cargo run -- /path    # run against specific repo
 A Makefile wraps the common tasks. `make help` lists every target.
 
 ```bash
-make install          # build --release and install to ~/bin (PREFIX/BINDIR override)
+make install          # build --release and install to ~/.cargo/bin (CARGO_HOME/BINDIR override)
 make test             # run the test suite
 make fmt-check        # fail if sources are not formatted
 make lint             # clippy with warnings denied
@@ -68,10 +68,10 @@ whole tree.
 - `P` — Pull from remote as a merge commit (stash, fetch --all --prune, pop)
 - `f` — Fetch all remotes with pruning (`git fetch --all --prune`)
 - `F` — Fetch all remotes (`git fetch --all`)
-- `b` — Open branch picker (Enter to checkout, Esc to cancel)
-- `B` — Toggle branch filter (show only commits reachable from HEAD)
+- `b` — Toggle branch filter (show the current branch's main line, first-parent history)
+- `B` — Open branch picker (Enter to checkout, Esc to cancel)
 - `w` — Toggle worktree checkouts in the graph
 - `r` — Toggle remote branch tips
 - `g/G` — Jump to first/last commit
-- `Ctrl+d/u` — Page down/up
+- `Ctrl+f/b`, `PgDn/PgUp` — Page down/up
 - `q/Esc` — Quit (or close Quick View)

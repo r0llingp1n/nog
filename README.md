@@ -17,7 +17,7 @@ the view when commits, refs, or the index change.
 - Stash view for browsing, applying, popping, and dropping stashes
 - Sync with a remote (stash, fetch, pop) and a conflict view to resolve merges
 - Branch picker with checkout (stashes uncommitted changes when needed)
-- Branch filter that hides everything not reachable from HEAD
+- Branch filter that shows only the current branch's main line (first-parent history)
 - Local and remote branch/tag decorations on the graph
 - Incremental search across commit hashes, summaries, authors, branches,
   and tags
@@ -52,9 +52,10 @@ cd nog
 make install
 ```
 
-`make install` builds an optimized binary and installs it to `~/bin`.  If that
-directory is not on your `PATH`, the install step says so.  Override the
-destination with `PREFIX` or `BINDIR`:
+`make install` builds an optimized binary and installs it to `~/.cargo/bin`
+(where your shell resolves `cargo`/`rustup` binaries).  If that directory is
+not on your `PATH`, the install step says so.  Override the destination with
+`CARGO_HOME` or `BINDIR`:
 
 ```bash
 make install BINDIR=/usr/local/bin
@@ -122,8 +123,10 @@ directly as `scripts/check-toolchain-versions.sh`.
 | k / Up            | Previous commit      |
 | g / Home          | First commit         |
 | G / End           | Last commit          |
-| Ctrl-d            | Page down            |
-| Ctrl-u            | Page up              |
+| Ctrl-f            | Page down            |
+| Ctrl-b            | Page up              |
+| PageDown          | Page down            |
+| PageUp            | Page up              |
 
 ### Views
 
@@ -137,8 +140,8 @@ directly as `scripts/check-toolchain-versions.sh`.
 | f                 | Fetch (prune)        |
 | F                 | Fetch (no prune)     |
 | r                 | Toggle remote refs   |
-| b                 | Open branch picker   |
-| B                 | Toggle branch filter |
+| b                 | Toggle branch filter |
+| B                 | Open branch picker   |
 
 ### Search
 
